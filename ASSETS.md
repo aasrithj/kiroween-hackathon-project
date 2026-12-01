@@ -33,7 +33,7 @@ Created by the team with AI tools during the submission period. Each file and th
 | Path | What | Tool |
 |---|---|---|
 | `www/assets/underside/generated/*.jpg` | 9 found-footage stills (hallway, bedroom figure, dinner mask, polaroid, church, stairwell, mall camera, door hand, CRT) | Claude Code (Max plan) |
-| `www/audio/kiroween-audio.mp3` | Arrival music that plays with the title sequence | Eleven Music (ElevenLabs AI Music Generator), free plan. Credit: "Music by Eleven Music (elevenlabs.io)". Free-plan output is non-commercial only and needs this attribution wherever it is shared. Not covered by the repository's MIT license. |
+| `www/audio/kiroween-audio.mp3` | Arrival music that plays with the title sequence | Eleven Music (ElevenLabs AI Music Generator), free plan. Credit: "Music by Eleven Music (elevenlabs.io)". The Eleven Music terms (https://elevenlabs.io/music-terms) allow online and offline commercial use of free-plan output, except film, TV, radio, and Studio Games, with this attribution wherever it is distributed. Not covered by the repository's MIT license. |
 | `www/assets/underside/voice/*.mp3` | 14 voice lines: the thing ("We see you", "Take it", "The party has ended"), the Devil ("You RSVP'd", "Nobody leaves my party", "Wrong. That is not your name"), the doll ("Play with me"), and the radio search party (7 lines) | ElevenLabs text-to-speech via Higgsfield (`text2speech_v2`, preset voices Bram, Callum, Tamsin, Pixie) |
 
 ## 3D model (CC BY 3.0, attribution required)

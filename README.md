@@ -70,7 +70,7 @@ Signup details are stored only in `sessionStorage` under `nocturne-night:signup`
 
 ## Credits
 
-- **Music:** "kiroween-audio" (`www/audio/kiroween-audio.mp3`) by Eleven Music ([elevenlabs.io](https://elevenlabs.io)), generated on the ElevenLabs free plan and used non-commercially with the attribution that plan requires.
+- **Music:** "kiroween-audio" (`www/audio/kiroween-audio.mp3`) by Eleven Music ([elevenlabs.io](https://elevenlabs.io)), generated on the ElevenLabs free plan. The Eleven Music terms allow online commercial use of free-plan music, with this credit.
 - **Voices:** the Underside's 14 voice lines were made with ElevenLabs text-to-speech via Higgsfield.
 - **Ghost:** designed by [Magnific](https://www.magnific.com/free-ai-image/cute-cartoon-ghost-icon-rendering_422358058.htm).
 - **Witch hat:** [witch hat icon](https://www.flaticon.com/free-icon/witch-hat_5606296) created by Luvdat - Flaticon.
