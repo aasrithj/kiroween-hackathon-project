@@ -47,8 +47,8 @@ It replaces the earlier plan for a seven-minute "Trench of Horror" clue hunt, wh
 
 - [x] 4. Build the Go deeper transition
   - Fade the music out and hide the toggle; run the invitation's `glitch()` and `shake(3)` on the title element at the same time; then the 1.1 s CSS turn-over; then start the Underside
-  - Skip the glitch and shake under reduced motion; use CSS fallbacks without GSAP; no full-screen request; Gentle_Mode only through reduced motion
-  - _Requirements: 3.6, 4.1–4.7_
+  - Skip the glitch and shake under reduced motion; use CSS fallbacks without GSAP; no full-screen request
+  - _Requirements: 3.6, 4.1–4.6_
 
 - [x] 5. Build the Underside structure
   - [x] 5.1 Write the pure rules in `www/js/logic/underside.js`
@@ -78,26 +78,25 @@ It replaces the earlier plan for a seven-minute "Trench of Horror" clue hunt, wh
     - _Requirements: 7.6, 14.1_
   - [x] 6.8 exit: hold to escape with the pointer or Space
     - _Requirements: 7.8_
-  - [x] 6.9 3D scenes with three.js: the cake stab with the scanned head (`stab-scene.js`) and low-poly gore scenes (`massacre.js`), loaded on demand and skipped in Gentle_Mode
-    - _Requirements: 1.1, 1.2, 10.3_
+  - [x] 6.9 3D scenes with three.js: the cake stab with the scanned head (`stab-scene.js`) and low-poly gore scenes (`massacre.js`), loaded on demand
+    - _Requirements: 1.1, 1.2_
 
 - [x] 7. Build the Party_Clock and endings
-  - [x] 7.1 Count down 10 minutes (plus 2 in Gentle_Mode), never below zero, ending once; support `?time=SECONDS` (10 to 900)
+  - [x] 7.1 Count down 10 minutes, never below zero, ending once; support `?time=SECONDS` (10 to 900)
     - _Requirements: 8.1–8.3_
-  - [x] 7.2 Play the time-out finale, or the text-only ending in Gentle_Mode
-    - _Requirements: 8.4, 8.5_
-  - [x] 7.3 Show the Outside_Page after an escape: upright turn, focus on the heading, escaped flag, and one final scare after 6.5 s outside Gentle_Mode
+  - [x] 7.2 Play the time-out finale
+    - _Requirements: 8.4_
+  - [x] 7.3 Show the Outside_Page after an escape: upright turn, focus on the heading, escaped flag, and one final scare after 6.5 s
     - _Requirements: 9.1–9.3_
 
 - [x] 8. Add sound and voices
   - Synthesize music and effects with Web Audio, following dread; play the 14 recorded voice MP3s through Web Audio with live processing; fall back to speech synthesis; continue silently without Web Audio
   - _Requirements: 11.4–11.6_
 
-- [x] 9. Apply safety and Gentle_Mode
+- [x] 9. Apply safety limits
   - Route every flash (including the hammer) through the flash limiter and every jumpscare through the scare gate
-  - Gentle_Mode: no jumpscares, hammer, gore, or flashes; quieter audio; 2 extra minutes
   - Keep blood dark red, keep text above overlays, clear blood, cracks, and scratches within seconds
-  - _Requirements: 10.1–10.5_
+  - _Requirements: 10.1–10.4_
 
 - [x] 10. Keep content and assets original and documented
   - Copy in `www/js/content.js` (`underside`), cards of eight words or fewer
@@ -116,7 +115,7 @@ It replaces the earlier plan for a seven-minute "Trench of Horror" clue hunt, wh
 
 This task was left out of this version on purpose, and still needs doing.
 
-- **13 Full play-through checkpoint.** `npm test` passes. The full walkthrough (every Lock, both endings, a hidden tab during the title, Skip intro, reduced motion), keyboard-only play, a screen-reader pass, and contrast checks are left as a manual check before submission. Use `?time=` for a short clock and `?debug` to open locks. _Requirements: 2.5–2.8, 4.4, 9.2, 10.3, 15.1, 16.1–16.3_
+- **13 Full play-through checkpoint.** `npm test` passes. The full walkthrough (every Lock, both endings, a hidden tab during the title, Skip intro, reduced motion), keyboard-only play, a screen-reader pass, and contrast checks are left as a manual check before submission. Use `?time=` for a short clock and `?debug` to open locks. _Requirements: 2.5–2.8, 4.4, 9.2, 15.1, 16.1–16.3_
 
 ## Notes
 

@@ -66,7 +66,6 @@ export const UNDERSIDE = Object.freeze({
   ]),
   // The party clock at the top of the screen. Reach the way out before it hits zero.
   timeLimitMs: 600000, // 2:50 AM → 3:00 AM
-  gentleExtraMs: 120000,
   // Voices recorded with ElevenLabs (via Higgsfield); browser speech is the fallback.
   voiceDir: './assets/underside/voice/',
   maxScreensPerSecond: 1.15, // scroll speed limit, in screen heights per second

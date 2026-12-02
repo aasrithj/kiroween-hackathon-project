@@ -55,13 +55,11 @@ export function figureStep(localProgress, steps = 5) {
 
 /**
  * Flash limiter: no more than `max` flashes in any `windowMs` (WCAG 2.3.1: three per second).
- * Gentle mode never flashes.
  */
-export function createFlashLimiter({ max = 3, windowMs = 1000, gentle = false } = {}) {
+export function createFlashLimiter({ max = 3, windowMs = 1000 } = {}) {
   const history = [];
   return {
     tryFlash(now) {
-      if (gentle) return false;
       while (history.length && now - history[0] >= windowMs) history.shift();
       if (history.length >= max) return false;
       history.push(now);
@@ -72,14 +70,14 @@ export function createFlashLimiter({ max = 3, windowMs = 1000, gentle = false } 
 }
 
 /**
- * Jumpscare rules: at most `maxPerRun`, at least `minGapMs` apart, never in gentle mode.
+ * Jumpscare rules: at most `maxPerRun`, at least `minGapMs` apart.
  */
-export function createScareGate({ maxPerRun = 2, minGapMs = 45000, gentle = false } = {}) {
+export function createScareGate({ maxPerRun = 2, minGapMs = 45000 } = {}) {
   let fired = 0;
   let last = -Infinity;
   return {
     tryScare(now) {
-      if (gentle || fired >= maxPerRun || now - last < minGapMs) return false;
+      if (fired >= maxPerRun || now - last < minGapMs) return false;
       fired += 1;
       last = now;
       return true;

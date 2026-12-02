@@ -299,7 +299,7 @@ export function createCrtRoom(canvas, { wallImage } = {}) {
     },
 
     /** q: 0–1 progress through the tapes; pointer: -1…1; label: the tape on the shelf. */
-    render({ q, now, pointer = { x: 0, y: 0 }, label = '', gentle = false }) {
+    render({ q, now, pointer = { x: 0, y: 0 }, label = '' }) {
       if (label !== currentLabel) {
         currentLabel = label;
         drawLabel(label);
@@ -322,7 +322,7 @@ export function createCrtRoom(canvas, { wallImage } = {}) {
         glow.setRGB(r / n, g / n, b / n);
         brightness = (r + g + b) / (3 * n);
       }
-      const flicker = !gentle && Math.random() < 0.04 ? 0.45 : 1;
+      const flicker = Math.random() < 0.04 ? 0.45 : 1;
       screenLight.color.copy(glow).lerp(new THREE.Color(1, 1, 1), 0.25);
       screenLight.intensity = (5 + brightness * 22) * flicker;
       lampLight.intensity = 6 + Math.sin(now * 0.013) * 0.2 + (Math.random() < 0.01 ? -3.5 : 0);
@@ -332,9 +332,8 @@ export function createCrtRoom(canvas, { wallImage } = {}) {
       camPos.lerpVectors(from, near, push);
       if (q > 0.9) camPos.lerp(inside, smooth((q - 0.9) / 0.1));
       const t = now / 1000;
-      const sway = gentle ? 0 : 1;
-      camPos.x += (Math.sin(t * 0.31) * 0.03 + pointer.x * 0.12) * sway;
-      camPos.y += (Math.sin(t * 0.47) * 0.015 - pointer.y * 0.06) * sway;
+      camPos.x += Math.sin(t * 0.31) * 0.03 + pointer.x * 0.12;
+      camPos.y += Math.sin(t * 0.47) * 0.015 - pointer.y * 0.06;
       camera.position.copy(camPos);
       camera.lookAt(lookAt);
       camera.rotation.z += Math.sin(t * 0.23) * 0.006 * sway;

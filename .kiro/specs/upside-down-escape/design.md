@@ -18,7 +18,7 @@ Upside_Down_Escape is everything after the invitation's third valid submission. 
 - **Shared motion for crossings.** Go deeper reuses `glitch()` and `shake(3)` from `www/js/anim/timelines.js`, aimed at the title element through `glitchTarget` and `shakeTarget`.
 - **2D canvas first, 3D where it counts.** Most set-pieces are 2D canvas. three.js r187 (vendored) renders the portrait corridor, the CRT room, the cake stab scene with a scanned head (GLTF), and stylized low-poly gore scenes. Heavy 3D modules are imported on demand.
 - **Synthesized sound, recorded voices.** Music and effects are synthesized live with Web Audio and follow Dread. Voice lines are local MP3 files decoded and processed through Web Audio, with speech synthesis as a fallback.
-- **Safety in code.** Every flash and jumpscare goes through `createFlashLimiter` and `createScareGate`. Gentle_Mode is a single flag that removes jumpscares, the hammer, gore, and flashes, and adds time.
+- **Safety in code.** Every flash and jumpscare goes through `createFlashLimiter` and `createScareGate`.
 
 ## Architecture
 
@@ -90,7 +90,7 @@ tests/underside.test.js
 | `startTitle()` | Creates the Title_Sequence (`still` under reduced motion), wires Skip intro, shows the Finale on settle |
 | `showFinale()` | Unhides the message and Go deeper, fades Skip intro out, moves focus to Go deeper if Skip had it |
 | `startSound()` | Plays the Arrival_Music, falls back to muted autoplay plus unmute on first interaction, keeps the toggle state |
-| `startDescent()` | Fades the music and hides the toggle; runs glitch + `shake(3)` on the title, then the CSS turn-over, then `createUnderside({ gentle: reducedMotion }).start()` |
+| `startDescent()` | Fades the music and hides the toggle; runs glitch + `shake(3)` on the title, then the CSS turn-over, then `createUnderside().start()` |
 
 `?descend` in the URL calls `beginTheOtherSide()` on load.
 
@@ -108,7 +108,7 @@ tests/underside.test.js
 
 ### `js/underside/main.js`
 
-`createUnderside({ gentle })` returns `{ start }`. It owns the scroll track, the beats and locks, the Party_Clock, the overlays, the endings, and input (pointer, wheel, touch, keyboard, visibility). `GATE_AT` places each Lock: `host` in hall at 93%, `vcr` in tape at 60%, `music` in nursery at 45%, `doors` in rooms at 90%, `leave` in leave at 40%, `rsvp` in devil at 50%.
+`createUnderside()` returns `{ start }`. It owns the scroll track, the beats and locks, the Party_Clock, the overlays, the endings, and input (pointer, wheel, touch, keyboard, visibility). `GATE_AT` places each Lock: `host` in hall at 93%, `vcr` in tape at 60%, `music` in nursery at 45%, `doors` in rooms at 90%, `leave` in leave at 40%, `rsvp` in devil at 50%.
 
 ### `js/logic/underside.js`
 
@@ -118,8 +118,8 @@ tests/underside.test.js
 | `dreadAt(progress)` | Bounded 0..1, non-decreasing |
 | `limitScroll(...)` | Capped view speed; the scroll is pulled back instead of skipping |
 | `applyGates(targetY, gates)` | A target position never passes an unsolved gate |
-| `createFlashLimiter({ max = 3, windowMs = 1000, gentle })` | At most 3 flashes per second; none in gentle mode |
-| `createScareGate({ maxPerRun = 2, minGapMs = 45000, gentle })` | At most 2 jumpscares per run, 45 s apart; none in gentle mode |
+| `createFlashLimiter({ max = 3, windowMs = 1000 })` | At most 3 flashes per second |
+| `createScareGate({ maxPerRun = 2, minGapMs = 45000 })` | At most 2 jumpscares per run, 45 s apart |
 | `createBacktrackDetector(threshold)` | Notices scrolling back past a threshold |
 | `holdProgress(current, dt, holding, { fillMs = 2600, drainMs = 5200 })` | Escape hold meter within 0..1 |
 | `countdown`, `partyClock`, `minutesTowardThree`, `minutesLabel`, `clockLabel`, `timecode` | Clock maths and formats |
@@ -144,7 +144,6 @@ The shots start at 2.0, 5.6, 7.4, 9.2, and 11.2 seconds; the pull-back runs from
 | Key | Value | Use |
 |---|---|---|
 | `timeLimitMs` | 600000 | 10-minute Party_Clock (2:50 to 3:00 AM) |
-| `gentleExtraMs` | 120000 | Extra time in Gentle_Mode |
 | `maxScreensPerSecond` | 1.15 | Scroll speed cap |
 | `scareMs` | 850 | Jumpscare length |
 | `afterEscapeMs` | 6500 | Delay before the Outside_Page scare |
@@ -177,19 +176,19 @@ sequenceDiagram
     A->>T: shake(3) on the title
   end
   A->>A: add is-descending (1.1 s turn-over)
-  A->>U: destroy title, start Underside (gentle = reduced motion)
+  A->>U: destroy title, start Underside
 ```
 
 ### Underside endings
 
-- **Escape:** hold to escape fills the meter; the house rotates upright (1.6 s), the Outside_Page appears with focus on its heading, the escaped flag is set, and after 6.5 seconds one final Jumpscare shows (not in Gentle_Mode).
-- **Time-out:** at zero, "The party has ended." is shown and spoken. Outside Gentle_Mode the full finale plays and ends on a forced Jumpscare. In Gentle_Mode only the text plays, then the visitor returns to the invitation.
+- **Escape:** hold to escape fills the meter; the house rotates upright (1.6 s), the Outside_Page appears with focus on its heading, the escaped flag is set, and after 6.5 seconds one final Jumpscare shows.
+- **Time-out:** at zero, "The party has ended." is shown and spoken. The full finale plays and ends on a forced Jumpscare.
 
 ## Accessibility and Safety
 
 - The Title_Sequence canvas has `role="img"` and a text label; the Finale message and Go deeper are real text and a native button.
 - Skip intro, Go deeper, the sound toggle, the lock controls, and the escape button are native buttons with visible focus; the wind and escape holds also work with the keyboard.
-- Reduced motion: the title shows its final frame, Go deeper fades instead of glitching, and the Underside runs in Gentle_Mode.
+- Reduced motion: the title shows its final frame, Go deeper fades instead of glitching.
 - Flash and scare limits apply to every effect; blood stays dark red; text sits above all overlays.
 - Live regions announce the Underside's key moments, such as the party ending.
 
@@ -208,7 +207,7 @@ sequenceDiagram
 
 ## Testing Strategy
 
-- `npm test` runs `tests/underside.test.js` with Node's built-in test runner: 19 tests of the Underside rules (dread, beat order, flash limit, gentle mode, scare cap and spacing, figure steps, backtracking, hold range, guest names, clock formats, card length, tape order, clock arrival, error windows, scroll cap, countdown, gates).
+- `npm test` runs `tests/underside.test.js` with Node's built-in test runner: 18 tests of the Underside rules (dread, beat order, flash limit, scare cap and spacing, figure steps, backtracking, hold range, guest names, clock formats, card length, tape order, clock arrival, error windows, scroll cap, countdown, gates).
 - `tests/landing.test.js` covers the Title_Sequence schedule: cut times, the 25 s settle, the fade-in that never fades out, and the Skip intro dip and target.
 - `?time=SECONDS` and `?debug` (`window.__underside`) support manual and automated browser walkthroughs.
 - Browser checks: the title in a hidden tab, Skip intro timing, reduced motion, keyboard-only play, and the escape and time-out endings.

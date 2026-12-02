@@ -67,7 +67,7 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 // Where each lock sits, as a fraction of its section's scroll.
 const GATE_AT = Object.freeze({ host: ['hall', 0.93], vcr: ['tape', 0.6], music: ['nursery', 0.45], doors: ['rooms', 0.9], leave: ['leave', 0.4], rsvp: ['devil', 0.5] });
 
-export function createUnderside({ gentle = false } = {}) {
+export function createUnderside() {
   const root = $('#underside');
   const world = $('#underside-world');
   const track = $('#underside-track');
@@ -92,7 +92,7 @@ export function createUnderside({ gentle = false } = {}) {
     devil: $('#devil-canvas')
   };
 
-  const audio = createUndersideAudio({ gentle });
+  const audio = createUndersideAudio();
   const bloodCanvas = $('#blood-canvas');
   const crackCanvas = $('#crack-canvas');
   const scratchCanvas = $('#scratch-canvas');
@@ -104,8 +104,8 @@ export function createUnderside({ gentle = false } = {}) {
   const signedUpAs = loadDetails()?.name ?? '';
   const handImage = new Image();
   handImage.src = './assets/underside/generated/hand-on-glass.png';
-  const flashes = createFlashLimiter({ max: 3, windowMs: 1000, gentle });
-  const scares = createScareGate({ maxPerRun: 2, minGapMs: UNDERSIDE.scareGapMs, gentle });
+  const flashes = createFlashLimiter({ max: 3, windowMs: 1000 });
+  const scares = createScareGate({ maxPerRun: 2, minGapMs: UNDERSIDE.scareGapMs });
   const backtrack = createBacktrackDetector(UNDERSIDE.backtrackPx);
   const spline = createSplineLayer($('#underside-spline'));
   const name = guestName(loadDetails());
@@ -269,7 +269,7 @@ export function createUnderside({ gentle = false } = {}) {
   const timerText = $('#party-timer-text');
   const timeParam = Number(new URLSearchParams(location.search).get('time'));
   const baseLimit = timeParam > 0 ? Math.min(900, Math.max(10, timeParam)) * 1000 : UNDERSIDE.timeLimitMs;
-  const timeLimit = baseLimit + (gentle ? UNDERSIDE.gentleExtraMs : 0);
+  const timeLimit = baseLimit;
 
   // ---------- cards: the house talks to you, the right way up ----------
   let cardTimer = 0;
@@ -308,7 +308,7 @@ export function createUnderside({ gentle = false } = {}) {
   let subliminalFrames = 0;
   let subliminalImage = null;
   function subliminal(image = null, frameCount = 3) {
-    if (gentle || !flashes.tryFlash(performance.now())) return;
+    if (!flashes.tryFlash(performance.now())) return;
     subliminalFrames = frameCount;
     subliminalImage = image ?? (Math.random() < 0.5 ? pickFound() : null);
   }
@@ -319,14 +319,14 @@ export function createUnderside({ gentle = false } = {}) {
     try {
       await audio.playClip(voiceUrl(clip), { fx: 'it', level: 1.1 });
     } catch {
-      await speakAsIt(fallbackText, { volume: gentle ? 0.4 : 0.9 });
+      await speakAsIt(fallbackText, { volume: 0.9 });
     }
   }
   async function sayOnRadio(line, text) {
     try {
       await audio.playClip(voiceUrl(line.clip), { fx: 'radio', level: 0.9, pan: line.who ? 0.35 : -0.35 });
     } catch {
-      await speak(text, { voice: line.who, pitch: line.who ? 0.85 : 1.1, rate: 0.95, volume: gentle ? 0.35 : 0.6 });
+      await speak(text, { voice: line.who, pitch: line.who ? 0.85 : 1.1, rate: 0.95, volume: 0.6 });
     }
   }
 
@@ -364,7 +364,7 @@ export function createUnderside({ gentle = false } = {}) {
     });
     import('./gallery-hall.js')
       .then(({ createGalleryHall }) => {
-        hall = createGalleryHall(stages.hall, frames.map((frame) => frame.img), { gentle });
+        hall = createGalleryHall(stages.hall, frames.map((frame) => frame.img));
         hall.resize(Math.round(vw * UNDERSIDE.crtResolution), Math.round(vh * UNDERSIDE.crtResolution));
         section('hall').el.classList.add('is-3d');
       })
@@ -391,13 +391,13 @@ export function createUnderside({ gentle = false } = {}) {
   // ---------- blood ----------
   function bleed(level = 0.4, size = 1) {
     audio?.splat(level);
-    if (!gentle) blood.splatter(0.15 + Math.random() * 0.7, 0.15 + Math.random() * 0.6, size);
+    blood.splatter(0.15 + Math.random() * 0.7, 0.15 + Math.random() * 0.6, size);
   }
 
   // ---------- the hammer: the punishment for a wrong move ----------
   // It rushes you and hits the glass. Then it hits it again. And again. Then it steps back, sad.
   async function hammer() {
-    if (gentle || !flashes.tryFlash(performance.now())) {
+    if (!flashes.tryFlash(performance.now())) {
       audio?.slam(0.5);
       return;
     }
@@ -408,7 +408,7 @@ export function createUnderside({ gentle = false } = {}) {
     const impact = (x, y, size) => {
       audio?.slam(1);
       audio?.splat(0.55);
-      if (!gentle) blood.splatter(x, y, size);
+      blood.splatter(x, y, size);
       cracks.hit(x, y);
       shake = 1;
     };
@@ -471,7 +471,6 @@ export function createUnderside({ gentle = false } = {}) {
     }
   };
   async function gore(name) {
-    if (gentle) return;
     try {
       if (!massacre) {
         const { createMassacre } = await import('./massacre.js');
@@ -508,7 +507,7 @@ export function createUnderside({ gentle = false } = {}) {
     grain(scareCtx, w, h, 0.28);
   };
   async function jumpscare({ duration = UNDERSIDE.scareMs, draw = grinnerFrame, silentStab = false, force = false } = {}) {
-    const gateOk = scares.tryScare(performance.now()) || (force && !gentle);
+    const gateOk = scares.tryScare(performance.now()) || force;
     const allowed = gateOk && flashes.tryFlash(performance.now());
     scareCanvas.hidden = false;
     root.classList.add('is-scaring');
@@ -681,7 +680,6 @@ export function createUnderside({ gentle = false } = {}) {
 
   // The doll's head comes off, drops, and rolls across the floor straight at you.
   async function headRoll() {
-    if (gentle) return;
     lock();
     $('#gate-music').hidden = true;
     await wait(900);
@@ -764,7 +762,6 @@ export function createUnderside({ gentle = false } = {}) {
 
   // You closed it. Something on the other side of the screen did not want you to.
   async function handsOnGlass() {
-    if (gentle) return;
     lock();
     scareCanvas.hidden = false;
     scareCanvas.classList.add('is-overlay');
@@ -787,7 +784,6 @@ export function createUnderside({ gentle = false } = {}) {
 
   // The host reaches out of the fog and drags its nails down your screen.
   async function devilClaw() {
-    if (gentle) return;
     scareCanvas.hidden = false;
     scareCanvas.classList.add('is-overlay');
     audio?.braam(2.2, 0.35);
@@ -879,79 +875,73 @@ export function createUnderside({ gentle = false } = {}) {
     await wait(900);
     card(COPY.dontTurn, { ms: 1600, sound: false });
     await wait(1900);
-    if (!gentle) {
-      scareCanvas.hidden = false;
-      scareCanvas.classList.add('is-overlay');
-      const { width: w, height: h } = scareCanvas;
-      const tag = name ? `FOR ${name}` : 'FOR YOU';
-      audio?.braam(3.2, 0.3);
-      audio?.whisper(2.4, 0.12, -0.8);
-      setTimeout(() => audio?.whisper(2, 0.12, 0.8), 500);
-      await animate(2400, (t, now) => drawCornerCreep(scareCtx, w, h, { p: t, t: now / 1000 }));
-      await wait(700);
-      audio?.skitter(0.5);
-      audio?.screech(0.45, 0.16);
-      await animate(260, (t, now) => drawLongOne(scareCtx, w, h, { emerge: t * 0.55, t: now / 1000, tag }));
-      await wait(180);
-      await animate(220, (t, now) => drawLongOne(scareCtx, w, h, { emerge: 0.55 + t * 0.45, t: now / 1000, tag }));
-      await animate(1300, (t, now) => drawLongOne(scareCtx, w, h, { emerge: 1, t: now / 1000, tag }));
-      audio?.slice();
-      await animate(260, (t, now) => drawLongOne(scareCtx, w, h, { emerge: 1, slash: t, t: now / 1000, tag }));
-      audio?.snap();
-      bleed(0.55, 1.5);
-      audio?.pianoCluster(0.35);
-      staticBoost = 1;
-      await animate(300, (t, now) => drawLongOne(scareCtx, w, h, { emerge: 1, slash: 1, detach: t, t: now / 1000, tag }));
-      audio?.skitter(0.3);
-      await animate(1500, (t, now) => drawLongOne(scareCtx, w, h, {
-        emerge: 1, slash: 1, detach: 1, offer: t < 0.35 ? (t / 0.35) * 0.55 : 0.55 + ((t - 0.35) / 0.65) * 0.45, t: now / 1000, tag
-      }));
-      // "Take it." You can. You don't have to. It comes either way.
-      sayAsIt('it-take-it', COPY.takeIt);
-      takeIt.hidden = false;
-      takeIt.focus({ preventScroll: true });
-      let taken = false;
-      takeIt.addEventListener('click', () => {
-        taken = true;
-      }, { once: true });
-      const start = performance.now();
-      await new Promise((resolve) => {
-        const frame = (now) => {
-          drawLongOne(scareCtx, w, h, { emerge: 1, slash: 1, detach: 1, offer: 1, t: now / 1000, tag });
-          if (taken || now - start > 4200) resolve();
-          else requestAnimationFrame(frame);
-        };
-        requestAnimationFrame(frame);
+    scareCanvas.hidden = false;
+    scareCanvas.classList.add('is-overlay');
+    const { width: w, height: h } = scareCanvas;
+    const tag = name ? `FOR ${name}` : 'FOR YOU';
+    audio?.braam(3.2, 0.3);
+    audio?.whisper(2.4, 0.12, -0.8);
+    setTimeout(() => audio?.whisper(2, 0.12, 0.8), 500);
+    await animate(2400, (t, now) => drawCornerCreep(scareCtx, w, h, { p: t, t: now / 1000 }));
+    await wait(700);
+    audio?.skitter(0.5);
+    audio?.screech(0.45, 0.16);
+    await animate(260, (t, now) => drawLongOne(scareCtx, w, h, { emerge: t * 0.55, t: now / 1000, tag }));
+    await wait(180);
+    await animate(220, (t, now) => drawLongOne(scareCtx, w, h, { emerge: 0.55 + t * 0.45, t: now / 1000, tag }));
+    await animate(1300, (t, now) => drawLongOne(scareCtx, w, h, { emerge: 1, t: now / 1000, tag }));
+    audio?.slice();
+    await animate(260, (t, now) => drawLongOne(scareCtx, w, h, { emerge: 1, slash: t, t: now / 1000, tag }));
+    audio?.snap();
+    bleed(0.55, 1.5);
+    audio?.pianoCluster(0.35);
+    staticBoost = 1;
+    await animate(300, (t, now) => drawLongOne(scareCtx, w, h, { emerge: 1, slash: 1, detach: t, t: now / 1000, tag }));
+    audio?.skitter(0.3);
+    await animate(1500, (t, now) => drawLongOne(scareCtx, w, h, {
+      emerge: 1, slash: 1, detach: 1, offer: t < 0.35 ? (t / 0.35) * 0.55 : 0.55 + ((t - 0.35) / 0.65) * 0.45, t: now / 1000, tag
+    }));
+    // "Take it." You can. You don't have to. It comes either way.
+    sayAsIt('it-take-it', COPY.takeIt);
+    takeIt.hidden = false;
+    takeIt.focus({ preventScroll: true });
+    let taken = false;
+    takeIt.addEventListener('click', () => {
+      taken = true;
+    }, { once: true });
+    const start = performance.now();
+    await new Promise((resolve) => {
+      const frame = (now) => {
+        drawLongOne(scareCtx, w, h, { emerge: 1, slash: 1, detach: 1, offer: 1, t: now / 1000, tag });
+        if (taken || now - start > 4200) resolve();
+        else requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    });
+    takeIt.hidden = true;
+    // It turns the arm around, and drives the broken bone into the glass. Again. Again.
+    audio?.screech(0.4, 0.16);
+    for (let stab = 0; stab < 3; stab += 1) {
+      let hit = false;
+      await animate(620 - stab * 110, (k, now) => {
+        drawLongOne(scareCtx, w, h, { emerge: 1, slash: 1, detach: 1, offer: 0.75, t: now / 1000, tag });
+        if (drawBoneStab(scareCtx, w, h, { k, t: now / 1000 }) && !hit) {
+          hit = true;
+          audio?.slam(0.9);
+          bleed(0.5, 1 + stab * 0.3);
+          cracks.hit(0.42 + stab * 0.06, 0.45 - stab * 0.04);
+          shake = 1;
+        }
       });
-      takeIt.hidden = true;
-      // It turns the arm around, and drives the broken bone into the glass. Again. Again.
-      audio?.screech(0.4, 0.16);
-      for (let stab = 0; stab < 3; stab += 1) {
-        let hit = false;
-        await animate(620 - stab * 110, (k, now) => {
-          drawLongOne(scareCtx, w, h, { emerge: 1, slash: 1, detach: 1, offer: 0.75, t: now / 1000, tag });
-          if (drawBoneStab(scareCtx, w, h, { k, t: now / 1000 }) && !hit) {
-            hit = true;
-            audio?.slam(0.9);
-            bleed(0.5, 1 + stab * 0.3);
-            cracks.hit(0.42 + stab * 0.06, 0.45 - stab * 0.04);
-            shake = 1;
-          }
-        });
-      }
-      shake = 0;
-      scareCtx.clearRect(0, 0, w, h);
-      await gore('throat');
-      audio?.riser(0.9, 0.3);
-      await animate(900, (t, now) => drawLongOne(scareCtx, w, h, { emerge: 1, slash: 1, detach: 1, offer: 1, t: now / 1000, tag }));
-      await wait(90);
-      scareCanvas.classList.remove('is-overlay');
-      await jumpscare();
-    } else {
-      audio?.breath(1.4);
-      await wait(1100);
-      await jumpscare();
     }
+    shake = 0;
+    scareCtx.clearRect(0, 0, w, h);
+    await gore('throat');
+    audio?.riser(0.9, 0.3);
+    await animate(900, (t, now) => drawLongOne(scareCtx, w, h, { emerge: 1, slash: 1, detach: 1, offer: 1, t: now / 1000, tag }));
+    await wait(90);
+    scareCanvas.classList.remove('is-overlay');
+    await jumpscare();
     pausedTimecode = null;
     osdMode.textContent = 'PLAY ▶';
     audio?.restore();
@@ -991,7 +981,6 @@ export function createUnderside({ gentle = false } = {}) {
     await sayAsIt('it-party-ended', 'The party has ended.');
     await wait(700);
 
-    if (gentle) {
       endText.textContent = COPY.iSeeYou;
       await sayAsIt('it-we-see-you', 'We see you.');
       await wait(1200);
@@ -999,7 +988,6 @@ export function createUnderside({ gentle = false } = {}) {
       await jumpscare({ force: true });
       location.href = './index.html';
       return;
-    }
 
     endEl.hidden = true;
     scareCanvas.hidden = false;
@@ -1144,7 +1132,7 @@ export function createUnderside({ gentle = false } = {}) {
     audio?.fadeOut(1.6);
     const gsap = window.gsap;
     const turn = { r: rotation };
-    if (gsap && !gentle) {
+    if (gsap) {
       await new Promise((resolve) => gsap.to(turn, { r: 360, duration: 1.6, ease: 'power3.inOut', onUpdate: () => (rotation = turn.r), onComplete: resolve }));
     } else {
       rotation = 360;
@@ -1168,16 +1156,14 @@ export function createUnderside({ gentle = false } = {}) {
     await wait(UNDERSIDE.afterEscapeMs);
     if (!outside.hidden) {
       outside.classList.add('is-haunted');
-      const finalAudio = createUndersideAudio({ gentle });
+      const finalAudio = createUndersideAudio();
       await finalAudio?.start().catch(() => {});
       finalAudio?.silence(0.01);
-      if (!gentle) {
-        setTimeout(() => {
-          finalAudio?.stab();
-          finalAudio?.screech(0.8, 0.22);
-          finalAudio?.splat(0.4);
-        }, 20);
-      }
+      setTimeout(() => {
+        finalAudio?.stab();
+        finalAudio?.screech(0.8, 0.22);
+        finalAudio?.splat(0.4);
+      }, 20);
       scareCanvas.hidden = false;
       root.hidden = false;
       root.classList.add('is-final');
@@ -1278,7 +1264,7 @@ export function createUnderside({ gentle = false } = {}) {
     const dread = dreadAt(progress);
     const beat = beatAt(progress);
 
-    const shakePx = gentle ? 0 : shake * 14 + dread * dread * 1.5 + (beat === 'devil' ? devilState.rage * 5 : 0);
+    const shakePx = shake * 14 + dread * dread * 1.5 + (beat === 'devil' ? devilState.rage * 5 : 0);
     world.style.transform = `rotate(${rotation}deg) translate3d(${(Math.random() - 0.5) * shakePx}px, ${(Math.random() - 0.5) * shakePx}px, 0)`;
     track.style.transform = `translate3d(0, ${-y}px, 0)`;
     const dreadStep = Math.round(dread * 50) / 50;
@@ -1306,7 +1292,7 @@ export function createUnderside({ gentle = false } = {}) {
       lastHeartSync = now;
       audio?.setHeartRate(fear > 0.35 ? heartBpm : 0);
     }
-    if (!gentle) blood.update(dt, dread, now);
+    blood.update(dt, dread, now);
     cracks.update(now);
     if (scratchMark) {
       const age = (now - scratchMark.born) / 1000;
@@ -1387,7 +1373,7 @@ export function createUnderside({ gentle = false } = {}) {
       staticBoost = Math.max(0, staticBoost - 0.08);
       drawStatic(dread);
     }
-    tracking.style.opacity = gentle ? '0' : String(clamp(dread * 0.9 + staticBoost * 0.4 - 0.25));
+    tracking.style.opacity = String(clamp(dread * 0.9 + staticBoost * 0.4 - 0.25));
     requestAnimationFrame(update);
   }
 
@@ -1489,7 +1475,7 @@ export function createUnderside({ gentle = false } = {}) {
     if (tapeState.ejected) drawNoSignal(ctx, target.width, target.height, { now, t: q });
     else drawTape(ctx, target.width, target.height, { ...options, onTv: Boolean(crtRoom) });
     if (crtRoom) {
-      crtRoom.render({ q, now, gentle, pointer: pointerNdc(), label: tapeState.ejected ? 'EJECTED' : `${COPY.tapes[0].label}  ${COPY.tapes[0].date}` });
+      crtRoom.render({ q, now, pointer: pointerNdc(), label: tapeState.ejected ? 'EJECTED' : `${COPY.tapes[0].label}  ${COPY.tapes[0].date}` });
     }
   }
 

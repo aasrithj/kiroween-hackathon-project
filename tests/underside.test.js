@@ -50,15 +50,6 @@ test('never more than 3 flashes in any one-second window (WCAG 2.3.1)', () => {
   }
 });
 
-test('gentle mode never flashes or jumpscares', () => {
-  const limiter = createFlashLimiter({ gentle: true });
-  const gate = createScareGate({ gentle: true });
-  for (let i = 0; i < RUNS; i += 1) {
-    assert.equal(limiter.tryFlash(i * 1000), false);
-    assert.equal(gate.tryScare(i * 100000), false);
-  }
-});
-
 test('jumpscares are capped per run and spaced apart', () => {
   for (let run = 0; run < 200; run += 1) {
     const gate = createScareGate({ maxPerRun: 2, minGapMs: 12000 });

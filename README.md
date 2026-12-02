@@ -61,7 +61,7 @@ This runs Node's built-in test runner on `tests/*.test.js`: the invitation logic
 - Go deeper plays the same glitch and shake over the title, then turns the screen over into an upside-down house. Scroll up to go deeper, slowly.
 - Nine rooms and six locks stand between you and the way out: the host's portrait, a TV that won't stop, a music box, three doors, a dialog that won't let you leave, and the Devil, who wants your name. A 10-minute party clock runs from 2:50 AM to 3:00 AM.
 - Hold to escape and you reach the "You got out." page. If the clock reaches 3:00 AM first, the party ends.
-- Flashes and jumpscares are rate-limited (at most 3 flashes a second, 2 jumpscares a run). Visitors who prefer reduced motion get gentle mode: no jumpscares, hammer, gore, or flashes, quieter audio, and 2 extra minutes.
+- Flashes and jumpscares are rate-limited (at most 3 flashes a second, 2 jumpscares a run).
 - Music and sound effects are synthesized live with Web Audio; voice lines are local recordings with a browser-speech fallback.
 
 ## Privacy

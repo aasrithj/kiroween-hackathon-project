@@ -27,7 +27,6 @@ This spec replaces the earlier plan for a seven-minute "Trench of Horror" clue h
 - **Lock**: A puzzle that blocks scrolling past a point in a Beat until it is solved.
 - **Party_Clock**: The countdown from 2:50 AM to 3:00 AM shown during the Underside.
 - **Dread**: A value from 0 to 1 that rises as the visitor goes deeper and drives color, sound, and overlays.
-- **Gentle_Mode**: The Underside's safe mode, enabled when the visitor prefers reduced motion.
 - **Jumpscare**: A brief full-screen scare image.
 - **Flash**: Any sudden bright change, including the hammer.
 - **Outside_Page**: The "You got out." screen shown after a successful escape.
@@ -88,7 +87,6 @@ This spec replaces the earlier plan for a seven-minute "Trench of Horror" clue h
 4. WHERE the visitor prefers reduced motion, THE Site SHALL skip the glitch and shake and fade the Title_Sequence out over 1.2 seconds instead.
 5. IF GSAP is unavailable, THEN THE Site SHALL run the CSS versions of the glitch and shake and continue to the Underside.
 6. THE Site SHALL NOT request full screen when Go deeper is pressed.
-7. THE Site SHALL start the Underside in Gentle_Mode exactly when the visitor prefers reduced motion; there SHALL be no separate Gentle_Mode button.
 
 ### Requirement 5: Standalone Title Video Page
 
@@ -136,11 +134,10 @@ This spec replaces the earlier plan for a seven-minute "Trench of Horror" clue h
 
 #### Acceptance Criteria
 
-1. THE Party_Clock SHALL count down 10 minutes, shown as the time moving from 2:50 AM to 3:00 AM; Gentle_Mode SHALL add 2 minutes.
+1. THE Party_Clock SHALL count down 10 minutes, shown as the time moving from 2:50 AM to 3:00 AM.
 2. THE Party_Clock SHALL never go below zero and SHALL end exactly once.
 3. WHERE `?time=SECONDS` is in the URL, THE Party_Clock SHALL use that many seconds, limited to 10 through 900.
-4. WHEN the Party_Clock reaches zero outside Gentle_Mode, THE Underside SHALL announce "The party has ended." and play the finale: corner creep, severed-part rain, the cake stab scene, gore scenes, hands on glass, the Devil's claw, the hammer, a blood flood, and a final Jumpscare.
-5. WHEN the Party_Clock reaches zero in Gentle_Mode, THE Underside SHALL show and speak the ending text only, without Jumpscares, and return to the Invitation.
+4. WHEN the Party_Clock reaches zero, THE Underside SHALL announce "The party has ended." and play the finale: corner creep, severed-part rain, the cake stab scene, gore scenes, hands on glass, the Devil's claw, the hammer, a blood flood, and a final Jumpscare.
 
 ### Requirement 9: Escape and the Outside Page
 
@@ -150,7 +147,7 @@ This spec replaces the earlier plan for a seven-minute "Trench of Horror" clue h
 
 1. WHEN the escape hold completes, THE Underside SHALL stop the Party_Clock, turn the house the right way up over 1.6 seconds, and show the Outside_Page with the heading "You got out.", the line "The party is still on. See you there.", and a Back to Nocturne Night link.
 2. WHEN the Outside_Page appears, THE Site SHALL move keyboard focus to its heading and record `nocturne-night:escaped` in sessionStorage.
-3. WHEN the Outside_Page has been visible for 6.5 seconds, THE Site SHALL show one final Jumpscare over it, outside Gentle_Mode.
+3. WHEN the Outside_Page has been visible for 6.5 seconds, THE Site SHALL show one final Jumpscare over it.
 
 ### Requirement 10: Safety Limits
 
@@ -159,10 +156,9 @@ This spec replaces the earlier plan for a seven-minute "Trench of Horror" clue h
 #### Acceptance Criteria
 
 1. THE Underside SHALL pass every Flash through a flash limiter that allows at most 3 Flashes in any one-second window; the hammer SHALL count as a Flash.
-2. THE Underside SHALL pass every Jumpscare through a scare gate that allows at most 2 per run, at least 45 seconds apart; only the time-out ending MAY force one, and never in Gentle_Mode.
-3. IN Gentle_Mode, THE Underside SHALL show no Jumpscares, hammer, gore scenes, or Flashes, SHALL play quieter audio, and SHALL add 2 minutes to the Party_Clock.
-4. THE Underside SHALL keep blood dark red and SHALL NOT produce bright full-screen red flashes.
-5. THE Underside SHALL keep text (cards, prompts, timer, radio) above blood, cracks, and scares, and SHALL clear blood, cracks, and scratches within a few seconds.
+2. THE Underside SHALL pass every Jumpscare through a scare gate that allows at most 2 per run, at least 45 seconds apart; only the time-out ending MAY force one.
+3. THE Underside SHALL keep blood dark red and SHALL NOT produce bright full-screen red flashes.
+4. THE Underside SHALL keep text (cards, prompts, timer, radio) above blood, cracks, and scares, and SHALL clear blood, cracks, and scratches within a few seconds.
 
 ### Requirement 11: Overlays and Sound
 
@@ -214,7 +210,7 @@ This spec replaces the earlier plan for a seven-minute "Trench of Horror" clue h
 #### Acceptance Criteria
 
 1. THE project test command (`npm test`) SHALL run the Underside rule tests in `tests/underside.test.js` and pass.
-2. THE tests SHALL cover at least: bounded, non-decreasing Dread; story-ordered Beats; the flash limit; Gentle_Mode never flashing or scaring; the Jumpscare cap and spacing; the hold meter range; the clock formats; card length; the capped scroll speed; the Party_Clock countdown; and that a Lock cannot be passed while unsolved.
+2. THE tests SHALL cover at least: bounded, non-decreasing Dread; story-ordered Beats; the flash limit; the Jumpscare cap and spacing; the hold meter range; the clock formats; card length; the capped scroll speed; the Party_Clock countdown; and that a Lock cannot be passed while unsolved.
 3. WHERE `?debug` is in the URL, THE Underside SHALL expose `window.__underside` for automated walkthroughs.
 
 ### Requirement 16: Kiro Spec-Driven Development and Steering

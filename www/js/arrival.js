@@ -197,8 +197,7 @@ const startDescent = () => {
   }
   soundToggle?.setAttribute('hidden', '');
 
-  // Gentle mode has no button any more; reduced-motion visitors still get it automatically.
-  const underside = createUnderside({ gentle: reducedMotion });
+  const underside = createUnderside();
 
   // Glitch first (the same one as the third RSVP), then the title turns over (CSS descent-turn),
   // then the Underside starts.

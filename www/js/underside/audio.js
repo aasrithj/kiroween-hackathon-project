@@ -7,13 +7,13 @@ const MELODY = [
   [7, 1], [10, 1], [15, 1], [14, 2], [12, 1], [10, 1], [9, 3]
 ];
 
-export function createUndersideAudio({ gentle = false } = {}) {
+export function createUndersideAudio() {
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
   if (!AudioContextClass) return null;
 
   const ctx = new AudioContextClass();
   const now = () => ctx.currentTime;
-  const masterLevel = gentle ? 0.4 : 0.9;
+  const masterLevel = 0.9;
 
   // ---------- master chain ----------
   const master = ctx.createGain();
@@ -262,7 +262,7 @@ export function createUndersideAudio({ gentle = false } = {}) {
     shaper.curve = softClipCurve(4);
     const env = ctx.createGain();
     env.gain.setValueAtTime(0, t);
-    env.gain.linearRampToValueAtTime(gentle ? 0.25 : 0.85, t + 0.01);
+    env.gain.linearRampToValueAtTime(0.85, t + 0.01);
     env.gain.setTargetAtTime(0, t + 0.35, 0.18);
     shaper.connect(env).connect(master);
 
@@ -623,7 +623,7 @@ export function createUndersideAudio({ gentle = false } = {}) {
     const buffer = await loadClip(url);
     const t = now() + 0.02;
     const out = ctx.createGain();
-    out.gain.value = level * (gentle ? 0.6 : 1);
+    out.gain.value = level;
     const panner = ctx.createStereoPanner();
     panner.pan.value = pan;
     out.connect(panner).connect(master);
@@ -904,7 +904,7 @@ export function createUndersideAudio({ gentle = false } = {}) {
     tick,
     setDread,
     setHeartRate(bpm) {
-      heartRate = gentle ? Math.min(bpm, 70) : bpm;
+      heartRate = bpm;
     },
     staticBurst,
     silence,

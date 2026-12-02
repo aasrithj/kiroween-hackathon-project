@@ -10,7 +10,7 @@ import { drawGrinner } from './creatures.js';
 const SPACING = 2.6;
 const HALF_WIDTH = 1.3;
 
-export function createGalleryHall(canvas, images, { gentle = false } = {}) {
+export function createGalleryHall(canvas, images) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   renderer.setPixelRatio(1);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -174,7 +174,7 @@ export function createGalleryHall(canvas, images, { gentle = false } = {}) {
     render({ q, now, pointer = { x: 0, y: 0 }, dread = 0 }) {
       const t = now / 1000;
       const z = 1.5 - q * (length - 6);
-      const bob = gentle ? 0 : Math.sin(t * 3.4) * 0.025 * Math.min(1, q * 20);
+      const bob = Math.sin(t * 3.4) * 0.025 * Math.min(1, q * 20);
       camera.position.set(Math.sin(t * 0.4) * 0.08, 1.55 + bob, z);
       // Turn toward the next portrait as you reach it; the pointer adds to that.
       const next = portraits.find((p) => p.z < z - 0.6);
@@ -187,7 +187,7 @@ export function createGalleryHall(canvas, images, { gentle = false } = {}) {
       // Flashlight follows the look direction; now and then it cuts out.
       flashlight.position.copy(camera.position);
       flashlight.target.position.copy(look);
-      if (!gentle && now > nextFlicker) {
+      if (now > nextFlicker) {
         nextFlicker = now + 3500 + Math.random() * 4000;
         flickerUntil = now + 140 + Math.random() * 160;
         // While it was dark, it moved.
