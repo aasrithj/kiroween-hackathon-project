@@ -336,7 +336,7 @@ export function createCrtRoom(canvas, { wallImage } = {}) {
       camPos.y += Math.sin(t * 0.47) * 0.015 - pointer.y * 0.06;
       camera.position.copy(camPos);
       camera.lookAt(lookAt);
-      camera.rotation.z += Math.sin(t * 0.23) * 0.006 * sway;
+      camera.rotation.z += Math.sin(t * 0.23) * 0.006;
 
       renderer.render(scene, camera);
     },

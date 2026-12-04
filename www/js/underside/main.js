@@ -981,14 +981,6 @@ export function createUnderside() {
     await sayAsIt('it-party-ended', 'The party has ended.');
     await wait(700);
 
-      endText.textContent = COPY.iSeeYou;
-      await sayAsIt('it-we-see-you', 'We see you.');
-      await wait(1200);
-      endEl.hidden = true;
-      await jumpscare({ force: true });
-      location.href = './index.html';
-      return;
-
     endEl.hidden = true;
     scareCanvas.hidden = false;
     scareCanvas.classList.add('is-overlay');
